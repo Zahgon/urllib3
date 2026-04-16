@@ -54,11 +54,11 @@ class EmscriptenHttpResponseWrapper(BaseHTTPResponse):
 
     @property
     def url(self) -> str | None:
-        return self._url
+        pass
 
     @url.setter
     def url(self, url: str | None) -> None:
-        self._url = url
+        pass
 
     @property
     def connection(self) -> BaseHTTPConnection | BaseHTTPSConnection | None:
@@ -66,12 +66,12 @@ class EmscriptenHttpResponseWrapper(BaseHTTPResponse):
 
     @property
     def retries(self) -> Retry | None:
-        return self._retries
+        pass
 
     @retries.setter
     def retries(self, retries: Retry | None) -> None:
         # Override the request_url if retries has a redirect location.
-        self._retries = retries
+        pass
 
     def stream(
         self, amt: int | None = 2**16, decode_content: bool | None = None
@@ -91,50 +91,10 @@ class EmscriptenHttpResponseWrapper(BaseHTTPResponse):
             If True, will attempt to decode the body based on the
             'content-encoding' header.
         """
-        while True:
-            data = self.read(amt=amt, decode_content=decode_content)
-
-            if data:
-                yield data
-            else:
-                break
+        pass
 
     def _init_length(self, request_method: str | None) -> int | None:
-        length: int | None
-        content_length: str | None = self.headers.get("content-length")
-
-        if content_length is not None:
-            try:
-                # RFC 7230 section 3.3.2 specifies multiple content lengths can
-                # be sent in a single Content-Length header
-                # (e.g. Content-Length: 42, 42). This line ensures the values
-                # are all valid ints and that as long as the `set` length is 1,
-                # all values are the same. Otherwise, the header is invalid.
-                lengths = {int(val) for val in content_length.split(",")}
-                if len(lengths) > 1:
-                    raise InvalidHeader(
-                        "Content-Length contained multiple "
-                        "unmatching values (%s)" % content_length
-                    )
-                length = lengths.pop()
-            except ValueError:
-                length = None
-            else:
-                if length < 0:
-                    length = None
-
-        else:  # if content_length is None
-            length = None
-
-        # Check for responses that shouldn't include a body
-        if (
-            self.status in (204, 304)
-            or 100 <= self.status < 200
-            or request_method == "HEAD"
-        ):
-            length = 0
-
-        return length
+        pass
 
     def read(
         self,
@@ -179,11 +139,7 @@ class EmscriptenHttpResponseWrapper(BaseHTTPResponse):
         decode_content: bool | None = None,
     ) -> typing.Generator[bytes]:
         # chunked is handled by browser
-        while True:
-            bytes = self.read(amt, decode_content)
-            if not bytes:
-                break
-            yield bytes
+        pass
 
     def release_conn(self) -> None:
         if not self._pool or not self._connection:
@@ -197,10 +153,7 @@ class EmscriptenHttpResponseWrapper(BaseHTTPResponse):
 
     @property
     def data(self) -> bytes:
-        if self._body:
-            return self._body
-        else:
-            return self.read(cache_content=True)
+        pass
 
     def json(self) -> typing.Any:
         """
@@ -220,8 +173,7 @@ class EmscriptenHttpResponseWrapper(BaseHTTPResponse):
 
         :returns: The body of the HTTP response as a Python object.
         """
-        data = self.data.decode("utf-8")
-        return _json.loads(data)
+        pass
 
     def close(self) -> None:
         if not self._closed:

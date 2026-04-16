@@ -76,7 +76,7 @@ class SSLTransport:
         self.close()
 
     def fileno(self) -> int:
-        return self.socket.fileno()
+        pass
 
     def read(self, len: int = 1024, buffer: typing.Any | None = None) -> int | bytes:
         return self._wrap_ssl_read(len, buffer)
@@ -92,11 +92,7 @@ class SSLTransport:
         nbytes: int | None = None,
         flags: int = 0,
     ) -> None | int | bytes:
-        if flags != 0:
-            raise ValueError("non-zero flags not allowed in calls to recv_into")
-        if nbytes is None:
-            nbytes = len(buffer)
-        return self.read(nbytes, buffer)
+        pass
 
     def sendall(self, data: bytes, flags: int = 0) -> None:
         if flags != 0:
@@ -129,44 +125,10 @@ class SSLTransport:
         This is unfortunately a copy and paste of socket.py makefile with small
         changes to point to the socket directly.
         """
-        if not set(mode) <= {"r", "w", "b"}:
-            raise ValueError(f"invalid mode {mode!r} (only r, w, b allowed)")
-
-        writing = "w" in mode
-        reading = "r" in mode or not writing
-        assert reading or writing
-        binary = "b" in mode
-        rawmode = ""
-        if reading:
-            rawmode += "r"
-        if writing:
-            rawmode += "w"
-        raw = socket.SocketIO(self, rawmode)  # type: ignore[arg-type]
-        self.socket._io_refs += 1  # type: ignore[attr-defined]
-        if buffering is None:
-            buffering = -1
-        if buffering < 0:
-            buffering = io.DEFAULT_BUFFER_SIZE
-        if buffering == 0:
-            if not binary:
-                raise ValueError("unbuffered streams must be binary")
-            return raw
-        buffer: typing.BinaryIO
-        if reading and writing:
-            buffer = io.BufferedRWPair(raw, raw, buffering)  # type: ignore[assignment]
-        elif reading:
-            buffer = io.BufferedReader(raw, buffering)
-        else:
-            assert writing
-            buffer = io.BufferedWriter(raw, buffering)
-        if binary:
-            return buffer
-        text = io.TextIOWrapper(buffer, encoding, errors, newline)
-        text.mode = mode  # type: ignore[misc]
-        return text
+        pass
 
     def unwrap(self) -> None:
-        self._ssl_io_loop(self.sslobj.unwrap)
+        pass
 
     def close(self) -> None:
         self.socket.close()
@@ -186,16 +148,16 @@ class SSLTransport:
         return self.sslobj.version()
 
     def cipher(self) -> tuple[str, str, int] | None:
-        return self.sslobj.cipher()
+        pass
 
     def selected_alpn_protocol(self) -> str | None:
         return self.sslobj.selected_alpn_protocol()
 
     def shared_ciphers(self) -> list[tuple[str, str, int]] | None:
-        return self.sslobj.shared_ciphers()
+        pass
 
     def compression(self) -> str | None:
-        return self.sslobj.compression()
+        pass
 
     def settimeout(self, value: float | None) -> None:
         self.socket.settimeout(value)
@@ -204,7 +166,7 @@ class SSLTransport:
         return self.socket.gettimeout()
 
     def _decref_socketios(self) -> None:
-        self.socket._decref_socketios()  # type: ignore[attr-defined]
+        pass
 
     def _wrap_ssl_read(self, len: int, buffer: bytearray | None = None) -> int | bytes:
         try:

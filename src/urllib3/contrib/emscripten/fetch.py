@@ -125,7 +125,7 @@ class _ReadStream(io.RawIOBase):
     # for compatibility with RawIOBase
     @property
     def closed(self) -> bool:
-        return self.is_closed()
+        pass
 
     def close(self) -> None:
         if self.is_closed():
@@ -142,59 +142,16 @@ class _ReadStream(io.RawIOBase):
         super().close()
 
     def readable(self) -> bool:
-        return True
+        pass
 
     def writable(self) -> bool:
-        return False
+        pass
 
     def seekable(self) -> bool:
-        return False
+        pass
 
     def readinto(self, byte_obj: Buffer) -> int:
-        if not self.int_buffer:
-            raise _StreamingError(
-                "No buffer for stream in _ReadStream.readinto",
-                request=self.request,
-                response=None,
-            )
-        if self.read_len == 0:
-            # wait for the worker to send something
-            js.Atomics.store(self.int_buffer, 0, ERROR_TIMEOUT)
-            self.worker.postMessage(_obj_from_dict({"getMore": self.connection_id}))
-            if (
-                js.Atomics.wait(self.int_buffer, 0, ERROR_TIMEOUT, self.timeout)
-                == "timed-out"
-            ):
-                raise _TimeoutError
-            data_len = self.int_buffer[0]
-            if data_len > 0:
-                self.read_len = data_len
-                self.read_pos = 0
-            elif data_len == ERROR_EXCEPTION:
-                string_len = self.int_buffer[1]
-                # decode the error string
-                js_decoder = js.TextDecoder.new()
-                json_str = js_decoder.decode(self.byte_buffer.slice(0, string_len))
-                raise _StreamingError(
-                    f"Exception thrown in fetch: {json_str}",
-                    request=self.request,
-                    response=None,
-                )
-            else:
-                # EOF, free the buffers and return zero
-                # and free the request
-                self.is_live = False
-                self.close()
-                return 0
-        # copy from int32array to python bytes
-        ret_length = min(self.read_len, len(memoryview(byte_obj)))
-        subarray = self.byte_buffer.subarray(
-            self.read_pos, self.read_pos + ret_length
-        ).to_py()
-        memoryview(byte_obj)[0:ret_length] = subarray
-        self.read_len -= ret_length
-        self.read_pos += ret_length
-        return ret_length
+        pass
 
 
 class _StreamingFetcher:
@@ -212,15 +169,7 @@ class _StreamingFetcher:
         )
 
         def promise_resolver(js_resolve_fn: JsProxy, js_reject_fn: JsProxy) -> None:
-            def onMsg(e: JsProxy) -> None:
-                self.streaming_ready = True
-                js_resolve_fn(e)
-
-            def onErr(e: JsProxy) -> None:
-                js_reject_fn(e)  # Defensive: never happens in ci
-
-            self.js_worker.onmessage = onMsg
-            self.js_worker.onerror = onErr
+            pass
 
         js_data_url = js.URL.createObjectURL(js_data_blob)
         self.js_worker = js.globalThis.Worker.new(js_data_url)
@@ -349,7 +298,7 @@ class _JSPIReadStream(io.RawIOBase):
     # for compatibility with RawIOBase
     @property
     def closed(self) -> bool:
-        return self.is_closed()
+        pass
 
     def close(self) -> None:
         if self.is_closed():
@@ -365,45 +314,19 @@ class _JSPIReadStream(io.RawIOBase):
         super().close()
 
     def readable(self) -> bool:
-        return True
+        pass
 
     def writable(self) -> bool:
-        return False
+        pass
 
     def seekable(self) -> bool:
-        return False
+        pass
 
     def _get_next_buffer(self) -> bool:
-        result_js = _run_sync_with_timeout(
-            self.js_read_stream.read(),
-            self.timeout,
-            self.js_abort_controller,
-            request=self.request,
-            response=self.response,
-        )
-        if result_js.done:
-            self._is_done = True
-            return False
-        else:
-            self.current_buffer = result_js.value.to_py()
-            self.current_buffer_pos = 0
-            return True
+        pass
 
     def readinto(self, byte_obj: Buffer) -> int:
-        if self.current_buffer is None:
-            if not self._get_next_buffer() or self.current_buffer is None:
-                self.close()
-                return 0
-        ret_length = min(
-            len(byte_obj), len(self.current_buffer) - self.current_buffer_pos
-        )
-        byte_obj[0:ret_length] = self.current_buffer[
-            self.current_buffer_pos : self.current_buffer_pos + ret_length
-        ]
-        self.current_buffer_pos += ret_length
-        if self.current_buffer_pos == len(self.current_buffer):
-            self.current_buffer = None
-        return ret_length
+        pass
 
 
 # check if we are in a worker or not
@@ -719,8 +642,4 @@ def streaming_ready() -> bool | None:
 
 
 async def wait_for_streaming_ready() -> bool:
-    if _fetcher:
-        await _fetcher.js_worker_ready_promise
-        return True
-    else:
-        return False
+    pass

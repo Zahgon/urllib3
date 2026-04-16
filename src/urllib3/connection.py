@@ -183,7 +183,7 @@ class HTTPConnection(_HTTPConnection):
         those cases where it's appropriate (i.e., when doing DNS lookup to establish the
         actual TCP connection across which we're going to send HTTP requests).
         """
-        return self._dns_host.rstrip(".")
+        pass
 
     @host.setter
     def host(self, value: str) -> None:
@@ -193,7 +193,7 @@ class HTTPConnection(_HTTPConnection):
         We assume that only urllib3 uses the _dns_host attribute; httplib itself
         only uses `host`, and it seems reasonable that other libraries follow suit.
         """
-        self._dns_host = value
+        pass
 
     def _new_conn(self) -> socket.socket:
         """Establish a socket connection and set nodelay settings on it.
@@ -350,27 +350,25 @@ class HTTPConnection(_HTTPConnection):
 
     @property
     def is_connected(self) -> bool:
-        if self.sock is None:
-            return False
-        return not wait_for_read(self.sock, timeout=0.0)
+        pass
 
     @property
     def has_connected_to_proxy(self) -> bool:
-        return self._has_connected_to_proxy
+        pass
 
     @property
     def proxy_is_forwarding(self) -> bool:
         """
         Return True if a forwarding proxy is configured, else return False
         """
-        return bool(self.proxy) and self._tunnel_host is None
+        pass
 
     @property
     def proxy_is_tunneling(self) -> bool:
         """
         Return True if a tunneling proxy is configured, else return False
         """
-        return self._tunnel_host is not None
+        pass
 
     def close(self) -> None:
         try:
@@ -529,13 +527,7 @@ class HTTPConnection(_HTTPConnection):
         Alternative to the common request method, which sends the
         body with chunked encoding and not as one block
         """
-        warnings.warn(
-            "HTTPConnection.request_chunked() is deprecated and will be removed "
-            "in urllib3 v3.0. Instead use HTTPConnection.request(..., chunked=True).",
-            category=FutureWarning,
-            stacklevel=2,
-        )
-        self.request(method, url, body=body, headers=headers, chunked=True)
+        pass
 
     def getresponse(  # type: ignore[override]
         self,
@@ -695,31 +687,7 @@ class HTTPSConnection(HTTPConnection):
         """
         This method should only be called once, before the connection is used.
         """
-        warnings.warn(
-            "HTTPSConnection.set_cert() is deprecated and will be removed "
-            "in urllib3 v3.0. Instead provide the parameters to the "
-            "HTTPSConnection constructor.",
-            category=FutureWarning,
-            stacklevel=2,
-        )
-
-        # If cert_reqs is not provided we'll assume CERT_REQUIRED unless we also
-        # have an SSLContext object in which case we'll use its verify_mode.
-        if cert_reqs is None:
-            if self.ssl_context is not None:
-                cert_reqs = self.ssl_context.verify_mode
-            else:
-                cert_reqs = resolve_cert_reqs(None)
-
-        self.key_file = key_file
-        self.cert_file = cert_file
-        self.cert_reqs = cert_reqs
-        self.key_password = key_password
-        self.assert_hostname = assert_hostname
-        self.assert_fingerprint = assert_fingerprint
-        self.ca_certs = ca_certs and os.path.expanduser(ca_certs)
-        self.ca_cert_dir = ca_cert_dir and os.path.expanduser(ca_cert_dir)
-        self.ca_cert_data = ca_cert_data
+        pass
 
     def connect(self) -> None:
         # Today we don't need to be doing this step before the /actual/ socket

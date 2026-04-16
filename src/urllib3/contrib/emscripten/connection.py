@@ -151,7 +151,7 @@ class EmscriptenHTTPConnection:
     @property
     def is_connected(self) -> bool:
         """Whether the connection is actively connected to any origin (proxy or target)"""
-        return True
+        pass
 
     @property
     def has_connected_to_proxy(self) -> bool:
@@ -159,7 +159,7 @@ class EmscriptenHTTPConnection:
         This returns False if no proxy is in use. Used to determine whether
         errors are coming from the proxy layer or from tunnelling to the target origin.
         """
-        return False
+        pass
 
 
 class EmscriptenHTTPSConnection(EmscriptenHTTPConnection):

@@ -116,17 +116,12 @@ class Url(
     @property
     def hostname(self) -> str | None:
         """For backwards-compatibility with urlparse. We're nice like that."""
-        return self.host
+        pass
 
     @property
     def request_uri(self) -> str:
         """Absolute path including the query string."""
-        uri = self.path or "/"
-
-        if self.query is not None:
-            uri += "?" + self.query
-
-        return uri
+        pass
 
     @property
     def authority(self) -> str | None:
@@ -137,12 +132,7 @@ class Url(
         i.e.
             userinfo@host:port
         """
-        userinfo = self.auth
-        netloc = self.netloc
-        if netloc is None or userinfo is None:
-            return netloc
-        else:
-            return f"{userinfo}@{netloc}"
+        pass
 
     @property
     def netloc(self) -> str | None:
@@ -152,11 +142,7 @@ class Url(
         If you need the equivalent of urllib.parse's ``netloc``,
         use the ``authority`` property instead.
         """
-        if self.host is None:
-            return None
-        if self.port:
-            return f"{self.host}:{self.port}"
-        return self.host
+        pass
 
     @property
     def url(self) -> str:
@@ -185,26 +171,7 @@ class Url(
                 )
             # "https://username:password@host.com:80/path?query#fragment"
         """
-        scheme, auth, host, port, path, query, fragment = self
-        url = ""
-
-        # We use "is not None" we want things to happen with empty strings (or 0 port)
-        if scheme is not None:
-            url += scheme + "://"
-        if auth is not None:
-            url += auth + "@"
-        if host is not None:
-            url += host
-        if port is not None:
-            url += ":" + str(port)
-        if path is not None:
-            url += path
-        if query is not None:
-            url += "?" + query
-        if fragment is not None:
-            url += "#" + fragment
-
-        return url
+        pass
 
     def __str__(self) -> str:
         return self.url

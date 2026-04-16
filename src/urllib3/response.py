@@ -114,9 +114,7 @@ class DeflateDecoder(ContentDecoder):
 
     @property
     def has_unconsumed_tail(self) -> bool:
-        return bool(self._unfed_data) or (
-            bool(self._obj.unconsumed_tail) and not self._first_try
-        )
+        pass
 
     def flush(self) -> bytes:
         return self._obj.flush()
@@ -186,7 +184,7 @@ class GzipDecoder(ContentDecoder):
 
     @property
     def has_unconsumed_tail(self) -> bool:
-        return bool(self._unconsumed_tail)
+        pass
 
     def flush(self) -> bytes:
         return self._obj.flush()
@@ -226,10 +224,7 @@ if brotli is not None:
 
         @property
         def has_unconsumed_tail(self) -> bool:
-            try:
-                return not self._obj.can_accept_more_data()
-            except AttributeError:
-                return False
+            pass
 
         def flush(self) -> bytes:
             if hasattr(self._obj, "flush"):
@@ -287,9 +282,7 @@ else:
 
         @property
         def has_unconsumed_tail(self) -> bool:
-            return not (self._obj.needs_input or self._obj.eof) or bool(
-                self._obj.unused_data
-            )
+            pass
 
         def flush(self) -> bytes:
             if not self._obj.eof:
@@ -350,7 +343,7 @@ class MultiDecoder(ContentDecoder):
 
     @property
     def has_unconsumed_tail(self) -> bool:
-        return any(d.has_unconsumed_tail for d in self._decoders)
+        pass
 
 
 def _get_decoder(mode: str) -> ContentDecoder:
@@ -532,8 +525,7 @@ class BaseHTTPResponse(io.IOBase):
 
         :returns: The body of the HTTP response as a Python object.
         """
-        data = self.data.decode("utf-8")
-        return _json.loads(data)
+        pass
 
     @property
     def url(self) -> str | None:
@@ -549,14 +541,12 @@ class BaseHTTPResponse(io.IOBase):
 
     @property
     def retries(self) -> Retry | None:
-        return self._retries
+        pass
 
     @retries.setter
     def retries(self, retries: Retry | None) -> None:
         # Override the request_url if retries has a redirect location.
-        if retries is not None and retries.history:
-            self.url = retries.history[-1].redirect_location
-        self._retries = retries
+        pass
 
     def stream(
         self, amt: int | None = 2**16, decode_content: bool | None = None
@@ -664,26 +654,21 @@ class BaseHTTPResponse(io.IOBase):
 
     # Compatibility methods for `io` module
     def readinto(self, b: bytearray | memoryview[int]) -> int:
-        temp = self.read(len(b))
-        if len(temp) == 0:
-            return 0
-        else:
-            b[: len(temp)] = temp
-            return len(temp)
+        pass
 
     # Methods used by dependent libraries
     def getheaders(self) -> HTTPHeaderDict:
-        return self.headers
+        pass
 
     def getheader(self, name: str, default: str | None = None) -> str | None:
-        return self.headers.get(name, default)
+        pass
 
     # Compatibility method for http.cookiejar
     def info(self) -> HTTPHeaderDict:
         return self.headers
 
     def geturl(self) -> str | None:
-        return self.url
+        pass
 
 
 class HTTPResponse(BaseHTTPResponse):
@@ -808,13 +793,7 @@ class HTTPResponse(BaseHTTPResponse):
     @property
     def data(self) -> bytes:
         # For backwards-compat with earlier urllib3 0.4 and earlier.
-        if self._body:
-            return self._body  # type: ignore[return-value]
-
-        if self._fp:
-            return self.read(cache_content=True)
-
-        return None  # type: ignore[return-value]
+        pass
 
     @property
     def connection(self) -> HTTPConnection | None:
@@ -835,57 +814,7 @@ class HTTPResponse(BaseHTTPResponse):
         """
         Set initial length value for Response content if available.
         """
-        length: int | None
-        content_length: str | None = self.headers.get("content-length")
-
-        if content_length is not None:
-            if self.chunked:
-                # This Response will fail with an IncompleteRead if it can't be
-                # received as chunked. This method falls back to attempt reading
-                # the response before raising an exception.
-                log.warning(
-                    "Received response with both Content-Length and "
-                    "Transfer-Encoding set. This is expressly forbidden "
-                    "by RFC 7230 sec 3.3.2. Ignoring Content-Length and "
-                    "attempting to process response as Transfer-Encoding: "
-                    "chunked."
-                )
-                return None
-
-            try:
-                # RFC 7230 section 3.3.2 specifies multiple content lengths can
-                # be sent in a single Content-Length header
-                # (e.g. Content-Length: 42, 42). This line ensures the values
-                # are all valid ints and that as long as the `set` length is 1,
-                # all values are the same. Otherwise, the header is invalid.
-                lengths = {int(val) for val in content_length.split(",")}
-                if len(lengths) > 1:
-                    raise InvalidHeader(
-                        "Content-Length contained multiple "
-                        "unmatching values (%s)" % content_length
-                    )
-                length = lengths.pop()
-            except ValueError:
-                length = None
-            else:
-                if length < 0:
-                    length = None
-
-        else:  # if content_length is None
-            length = None
-
-        # Convert status to int for comparison
-        # In some cases, httplib returns a status of "_UNKNOWN"
-        try:
-            status = int(self.status)
-        except ValueError:
-            status = 0
-
-        # Check for responses that shouldn't include a body
-        if status in (204, 304) or 100 <= status < 200 or request_method == "HEAD":
-            length = 0
-
-        return length
+        pass
 
     @contextmanager
     def _error_catcher(self) -> typing.Generator[None]:
@@ -1238,25 +1167,11 @@ class HTTPResponse(BaseHTTPResponse):
             If True, will attempt to decode the body based on the
             'content-encoding' header.
         """
-        if amt == 0:
-            return
-
-        if self.chunked and self.supports_chunked_reads():
-            yield from self.read_chunked(amt, decode_content=decode_content)
-        else:
-            while (
-                not is_fp_closed(self._fp)
-                or len(self._decoded_buffer) > 0
-                or (self._decoder and self._decoder.has_unconsumed_tail)
-            ):
-                data = self.read(amt=amt, decode_content=decode_content)
-
-                if data:
-                    yield data
+        pass
 
     # Overrides from io.IOBase
     def readable(self) -> bool:
-        return True
+        pass
 
     def shutdown(self) -> None:
         if not self._sock_shutdown:
@@ -1281,27 +1196,10 @@ class HTTPResponse(BaseHTTPResponse):
 
     @property
     def closed(self) -> bool:
-        if not self.auto_close:
-            return io.IOBase.closed.__get__(self)  # type: ignore[no-any-return]
-        elif self._fp is None:
-            return True
-        elif hasattr(self._fp, "isclosed"):
-            return self._fp.isclosed()
-        elif hasattr(self._fp, "closed"):
-            return self._fp.closed
-        else:
-            return True
+        pass
 
     def fileno(self) -> int:
-        if self._fp is None:
-            raise OSError("HTTPResponse has no file to get a fileno from")
-        elif hasattr(self._fp, "fileno"):
-            return self._fp.fileno()
-        else:
-            raise OSError(
-                "The file-like object this HTTPResponse is wrapped "
-                "around has no file descriptor"
-            )
+        pass
 
     def flush(self) -> None:
         if (
@@ -1318,47 +1216,15 @@ class HTTPResponse(BaseHTTPResponse):
         the fp attribute. If it is present we assume it returns raw chunks as
         processed by read_chunked().
         """
-        return hasattr(self._fp, "fp")
+        pass
 
     def _update_chunk_length(self) -> None:
         # First, we'll figure out length of a chunk and then
         # we'll try to read it from socket.
-        if self.chunk_left is not None:
-            return None
-        line = self._fp.fp.readline()  # type: ignore[union-attr]
-        line = line.split(b";", 1)[0]
-        try:
-            self.chunk_left = int(line, 16)
-        except ValueError:
-            self.close()
-            if line:
-                # Invalid chunked protocol response, abort.
-                raise InvalidChunkLength(self, line) from None
-            else:
-                # Truncated at start of next chunk
-                raise ProtocolError("Response ended prematurely") from None
+        pass
 
     def _handle_chunk(self, amt: int | None) -> bytes:
-        returned_chunk = None
-        if amt is None:
-            chunk = self._fp._safe_read(self.chunk_left)  # type: ignore[union-attr]
-            returned_chunk = chunk
-            self._fp._safe_read(2)  # type: ignore[union-attr] # Toss the CRLF at the end of the chunk.
-            self.chunk_left = None
-        elif self.chunk_left is not None and amt < self.chunk_left:
-            value = self._fp._safe_read(amt)  # type: ignore[union-attr]
-            self.chunk_left = self.chunk_left - amt
-            returned_chunk = value
-        elif amt == self.chunk_left:
-            value = self._fp._safe_read(amt)  # type: ignore[union-attr]
-            self._fp._safe_read(2)  # type: ignore[union-attr] # Toss the CRLF at the end of the chunk.
-            self.chunk_left = None
-            returned_chunk = value
-        else:  # amt > self.chunk_left
-            returned_chunk = self._fp._safe_read(self.chunk_left)  # type: ignore[union-attr]
-            self._fp._safe_read(2)  # type: ignore[union-attr] # Toss the CRLF at the end of the chunk.
-            self.chunk_left = None
-        return returned_chunk  # type: ignore[no-any-return]
+        pass
 
     def read_chunked(
         self, amt: int | None = None, decode_content: bool | None = None
@@ -1376,73 +1242,7 @@ class HTTPResponse(BaseHTTPResponse):
             If True, will attempt to decode the body based on the
             'content-encoding' header.
         """
-        self._init_decoder()
-        # FIXME: Rewrite this method and make it a class with a better structured logic.
-        if not self.chunked:
-            raise ResponseNotChunked(
-                "Response is not chunked. "
-                "Header 'transfer-encoding: chunked' is missing."
-            )
-        if not self.supports_chunked_reads():
-            raise BodyNotHttplibCompatible(
-                "Body should be http.client.HTTPResponse like. "
-                "It should have have an fp attribute which returns raw chunks."
-            )
-
-        with self._error_catcher():
-            # Don't bother reading the body of a HEAD request.
-            if self._original_response and is_response_to_head(self._original_response):
-                self._original_response.close()
-                return None
-
-            # If a response is already read and closed
-            # then return immediately.
-            if self._fp.fp is None:  # type: ignore[union-attr]
-                return None
-
-            if amt and amt < 0:
-                # Negative numbers and `None` should be treated the same,
-                # but httplib handles only `None` correctly.
-                amt = None
-
-            while True:
-                # First, check if any data is left in the decoder's buffer.
-                if self._decoder and self._decoder.has_unconsumed_tail:
-                    chunk = b""
-                else:
-                    self._update_chunk_length()
-                    if self.chunk_left == 0:
-                        break
-                    chunk = self._handle_chunk(amt)
-                decoded = self._decode(
-                    chunk,
-                    decode_content=decode_content,
-                    flush_decoder=False,
-                    max_length=amt,
-                )
-                if decoded:
-                    yield decoded
-
-            if decode_content:
-                # On CPython and PyPy, we should never need to flush the
-                # decoder. However, on Jython we *might* need to, so
-                # lets defensively do it anyway.
-                decoded = self._flush_decoder()
-                if decoded:  # Platform-specific: Jython.
-                    yield decoded
-
-            # Chunk content ends with \r\n: discard it.
-            while self._fp is not None:
-                line = self._fp.fp.readline()
-                if not line:
-                    # Some sites may not end with '\r\n'.
-                    break
-                if line == b"\r\n":
-                    break
-
-            # We read everything; close the "file".
-            if self._original_response:
-                self._original_response.close()
+        pass
 
     @property
     def url(self) -> str | None:
@@ -1451,11 +1251,11 @@ class HTTPResponse(BaseHTTPResponse):
         If the request that generated this response redirected, this method
         will return the final redirect location.
         """
-        return self._request_url
+        pass
 
     @url.setter
     def url(self, url: str | None) -> None:
-        self._request_url = url
+        pass
 
     def __iter__(self) -> typing.Iterator[bytes]:
         buffer: list[bytes] = []

@@ -64,14 +64,11 @@ class _HTTP2ProbeCache:
 
     def _values(self) -> dict[tuple[str, int], bool | None]:
         """This function is for testing purposes only. Gets the current state of the probe cache"""
-        with self._lock:
-            return {k: v for k, v in self._cache_values.items()}
+        pass
 
     def _reset(self) -> None:
         """This function is for testing purposes only. Reset the cache values"""
-        with self._lock:
-            self._cache_locks = {}
-            self._cache_values = {}
+        pass
 
 
 _HTTP2_PROBE_CACHE = _HTTP2ProbeCache()

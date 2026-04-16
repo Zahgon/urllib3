@@ -194,32 +194,7 @@ def _dnsname_to_stdlib(name: str) -> str | None:
     If the name cannot be idna-encoded then we return None signalling that
     the name given should be skipped.
     """
-
-    def idna_encode(name: str) -> bytes | None:
-        """
-        Borrowed wholesale from the Python Cryptography Project. It turns out
-        that we can't just safely call `idna.encode`: it can explode for
-        wildcard names. This avoids that problem.
-        """
-        import idna
-
-        try:
-            for prefix in ["*.", "."]:
-                if name.startswith(prefix):
-                    name = name[len(prefix) :]
-                    return prefix.encode("ascii") + idna.encode(name)
-            return idna.encode(name)
-        except idna.core.IDNAError:
-            return None
-
-    # Don't send IPv6 addresses through the IDNA encoder.
-    if ":" in name:
-        return name
-
-    encoded_name = idna_encode(name)
-    if encoded_name is None:
-        return None
-    return encoded_name.decode("utf-8")
+    pass
 
 
 def get_subj_alt_name(peer_cert: X509) -> list[tuple[str, str]]:
@@ -286,14 +261,11 @@ class WrappedSocket:
         self._closed = False
 
     def fileno(self) -> int:
-        return self.socket.fileno()
+        pass
 
     # Copy-pasted from Python 3.5 source code
     def _decref_socketios(self) -> None:
-        if self._io_refs > 0:
-            self._io_refs -= 1
-        if self._closed:
-            self.close()
+        pass
 
     def recv(self, *args: typing.Any, **kwargs: typing.Any) -> bytes:
         try:
@@ -321,27 +293,7 @@ class WrappedSocket:
             return data  # type: ignore[no-any-return]
 
     def recv_into(self, *args: typing.Any, **kwargs: typing.Any) -> int:
-        try:
-            return self.connection.recv_into(*args, **kwargs)  # type: ignore[no-any-return]
-        except OpenSSL.SSL.SysCallError as e:
-            if self.suppress_ragged_eofs and e.args == (-1, "Unexpected EOF"):
-                return 0
-            else:
-                raise OSError(e.args[0], str(e)) from e
-        except OpenSSL.SSL.ZeroReturnError:
-            if self.connection.get_shutdown() == OpenSSL.SSL.RECEIVED_SHUTDOWN:
-                return 0
-            else:
-                raise
-        except OpenSSL.SSL.WantReadError as e:
-            if not util.wait_for_read(self.socket, self.socket.gettimeout()):
-                raise TimeoutError("The read operation timed out") from e
-            else:
-                return self.recv_into(*args, **kwargs)
-
-        # TLS 1.3 post-handshake authentication
-        except OpenSSL.SSL.Error as e:
-            raise ssl.SSLError(f"read error: {e!r}") from e
+        pass
 
     def settimeout(self, timeout: float) -> None:
         return self.socket.settimeout(timeout)
@@ -427,32 +379,30 @@ class PyOpenSSLContext:
 
     @property
     def options(self) -> int:
-        return self._options
+        pass
 
     @options.setter
     def options(self, value: int) -> None:
-        self._options = value
-        self._set_ctx_options()
+        pass
 
     @property
     def verify_flags(self) -> int:
-        return self._verify_flags
+        pass
 
     @verify_flags.setter
     def verify_flags(self, value: int) -> None:
-        self._verify_flags = value
-        self._ctx.get_cert_store().set_flags(self._verify_flags)
+        pass
 
     @property
     def verify_mode(self) -> int:
-        return _openssl_to_stdlib_verify[self._ctx.get_verify_mode()]
+        pass
 
     @verify_mode.setter
     def verify_mode(self, value: ssl.VerifyMode) -> None:
-        self._ctx.set_verify(_stdlib_to_openssl_verify[value], _verify_callback)
+        pass
 
     def set_default_verify_paths(self) -> None:
-        self._ctx.set_default_verify_paths()
+        pass
 
     def set_ciphers(self, ciphers: bytes | str) -> None:
         if isinstance(ciphers, str):
@@ -528,29 +478,23 @@ class PyOpenSSLContext:
         return WrappedSocket(cnx, sock)
 
     def _set_ctx_options(self) -> None:
-        self._ctx.set_options(
-            self._options
-            | _openssl_to_ssl_minimum_version[self._minimum_version]
-            | _openssl_to_ssl_maximum_version[self._maximum_version]
-        )
+        pass
 
     @property
     def minimum_version(self) -> int:
-        return self._minimum_version
+        pass
 
     @minimum_version.setter
     def minimum_version(self, minimum_version: int) -> None:
-        self._minimum_version = minimum_version
-        self._set_ctx_options()
+        pass
 
     @property
     def maximum_version(self) -> int:
-        return self._maximum_version
+        pass
 
     @maximum_version.setter
     def maximum_version(self, maximum_version: int) -> None:
-        self._maximum_version = maximum_version
-        self._set_ctx_options()
+        pass
 
 
 def _verify_callback(
@@ -560,4 +504,4 @@ def _verify_callback(
     err_depth: int,
     return_code: int,
 ) -> bool:
-    return err_no == 0
+    pass

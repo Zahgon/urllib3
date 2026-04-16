@@ -347,7 +347,7 @@ class HTTP2Response(BaseHTTPResponse):
 
     @property
     def data(self) -> bytes:
-        return self._data
+        pass
 
     def get_redirect_location(self) -> None:
         return None

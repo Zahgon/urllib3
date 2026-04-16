@@ -153,14 +153,7 @@ class NewConnectionError(ConnectTimeoutError, HTTPError):
 
     @property
     def pool(self) -> HTTPConnection:
-        warnings.warn(
-            "The 'pool' property is deprecated and will be removed "
-            "in urllib3 v3.0. Use 'conn' instead.",
-            FutureWarning,
-            stacklevel=2,
-        )
-
-        return self.conn
+        pass
 
 
 class NameResolutionError(NewConnectionError):
